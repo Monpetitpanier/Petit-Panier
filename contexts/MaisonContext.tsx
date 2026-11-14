@@ -43,6 +43,7 @@ import {
   demanderPermissionNotifications,
   programmerRappelMenage,
   programmerRappelMenageDu,
+  programmerRappelsIndividuelsMenage,
   programmerRappelTodo,
   programmerRappelPain,
   annulerRappelMenage,
@@ -90,6 +91,10 @@ interface MaisonContextType {
     categorie: MaisonCategorie,
     id: string
   ) => void;
+
+    basculerRappelMenage: (
+    id: string
+  ) => Promise<void>;
 
   basculerSelectionCourse: (
     id: string
@@ -469,6 +474,32 @@ useEffect(() => {
   listes.menage,
 ]);
 
+// =======================================
+// RAPPELS INDIVIDUELS DES TÂCHES MÉNAGE
+// =======================================
+
+useEffect(() => {
+
+  if (chargement) {
+    return;
+  }
+
+  programmerRappelsIndividuelsMenage(
+    listes.menage,
+    planning.menageHeure
+  ).catch((erreur) => {
+    console.warn(
+      'Erreur rappels individuels ménage :',
+      erreur
+    );
+  });
+
+}, [
+  chargement,
+  listes.menage,
+  planning.menageHeure,
+]);
+
   // =======================================
   // RAPPEL TO-DO
   // =======================================
@@ -585,6 +616,9 @@ useEffect(() => {
       categorie: MaisonCategorie,
       id: string
     ) => {
+basculerRappelMenage: (
+  id: string
+) => Promise<void>;
 
       setListes((prev) =>
         basculerItem(
@@ -598,6 +632,45 @@ useEffect(() => {
     []
   );
 
+// =======================================
+// ACTIVER / DÉSACTIVER UN RAPPEL MÉNAGE
+// =======================================
+
+const basculerRappelMenage = useCallback(
+  async (id: string) => {
+
+    const tache = listes.menage.find(
+      (item) => item.id === id
+    );
+
+    if (!tache) return;
+
+    const rappelActif =
+      tache.rappelActif ??
+      tache.frequence !== 'quotidien';
+
+    if (!rappelActif) {
+      const autorisation =
+        await demanderPermissionNotifications();
+
+      if (!autorisation) return;
+    }
+
+    setListes((prev) => ({
+      ...prev,
+      menage: prev.menage.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              rappelActif: !rappelActif,
+            }
+          : item
+      ),
+    }));
+
+  },
+  [listes.menage]
+);
 
   // =======================================
   // SÉLECTIONNER UN PRODUIT POUR LES COURSES
@@ -775,6 +848,8 @@ const terminerUnEntretien =
         ajouterGarantie,
 
         basculer,
+
+        basculerRappelMenage,
 
         basculerSelectionCourse:
           selectionnerCourse,

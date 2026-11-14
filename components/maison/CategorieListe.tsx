@@ -39,6 +39,7 @@ export default function CategorieListe({
     listes,
     ajouter,
     basculer,
+    basculerRappelMenage,
     basculerSelectionCourse,
     supprimer,
     terminerCourses,
@@ -134,28 +135,28 @@ export default function CategorieListe({
     });
 
   const tachesQuotidiennes =
-    tachesMenageDues.filter(
-      (tache) =>
-        tache.frequence === 'quotidien'
-    );
+  tachesMenage.filter(
+    (tache) =>
+      tache.frequence === 'quotidien'
+  );
 
-  const tachesHebdomadaires =
-    tachesMenageDues.filter(
-      (tache) =>
-        tache.frequence === 'hebdomadaire'
-    );
+const tachesHebdomadaires =
+  tachesMenage.filter(
+    (tache) =>
+      tache.frequence === 'hebdomadaire'
+  );
 
-  const tachesSemestrielles =
-    tachesMenageDues.filter(
-      (tache) =>
-        tache.frequence === 'semestriel'
-    );
+const tachesSemestrielles =
+  tachesMenage.filter(
+    (tache) =>
+      tache.frequence === 'semestriel'
+  );
 
-  const tachesAnnuelles =
-    tachesMenageDues.filter(
-      (tache) =>
-        tache.frequence === 'annuel'
-    );
+const tachesAnnuelles =
+  tachesMenage.filter(
+    (tache) =>
+      tache.frequence === 'annuel'
+  );
 
   // =======================================
   // PRODUITS SÉLECTIONNÉS
@@ -373,7 +374,28 @@ export default function CategorieListe({
       >
         {tache.texte}
       </Text>
-
+<TouchableOpacity
+  onPress={() =>
+    basculerRappelMenage(tache.id)
+  }
+  style={{ padding: 4 }}
+>
+  <MaterialCommunityIcons
+    name={
+      (tache.rappelActif ??
+        tache.frequence !== 'quotidien')
+        ? 'bell-ring-outline'
+        : 'bell-off-outline'
+    }
+    size={20}
+    color={
+      (tache.rappelActif ??
+        tache.frequence !== 'quotidien')
+        ? Colors.secondary
+        : Colors.subtitle
+    }
+  />
+</TouchableOpacity>
       <TouchableOpacity
         onPress={() =>
           supprimer(

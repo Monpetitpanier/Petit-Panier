@@ -122,6 +122,9 @@ export interface TacheMenage extends MaisonItem {
   frequence: FrequenceMenage;
 
   prochaineOccurrence?: string;
+
+  // Préférence de rappel individuel
+  rappelActif?: boolean;
 }
 
 // =======================================
@@ -253,7 +256,7 @@ export const CATEGORIES_INFO: Record<
   todo: {
     label: 'To-do',
     sousTitre:
-      'À prévoir sur l’année (cadeaux, vacances, travaux...)',
+      'Les petites choses à faire ou à penser',
     icone: '📌',
   },
 

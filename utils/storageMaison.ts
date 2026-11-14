@@ -425,72 +425,66 @@ if (Array.isArray(donnees.courses)) {
 // MÉNAGE
 // ===================================
 
-if (
-  Array.isArray(donnees.menage) &&
-  donnees.menage.length > 0
-) {
+// ===================================
+// MÉNAGE
+// ===================================
+
+if (Array.isArray(donnees.menage)) {
+
+  const tachesChargees: TacheMenage[] =
+    donnees.menage.map(
+      (item: any): TacheMenage => {
+
+        const prochaineOccurrence =
+          item.prochaineOccurrence
+            ? new Date(item.prochaineOccurrence)
+            : new Date();
+
+        const estDue =
+          prochaineOccurrence <= new Date();
+
+        return {
+
+          ...item,
+
+          categorie: 'menage',
+
+          frequence:
+            item.frequence === 'quotidien' ||
+            item.frequence === 'hebdomadaire' ||
+            item.frequence === 'semestriel' ||
+            item.frequence === 'annuel'
+              ? item.frequence
+              : 'hebdomadaire',
+
+          prochaineOccurrence:
+            item.prochaineOccurrence ||
+            new Date().toISOString(),
+
+          fait:
+            estDue
+              ? false
+              : item.fait,
+
+          dateFait:
+            estDue
+              ? undefined
+              : item.dateFait,
+
+        };
+      }
+    );
 
   listes.menage =
-  donnees.menage.map(
-    (item: any): TacheMenage => {
+    completerMenageBase(tachesChargees);
 
-      const prochaineOccurrence =
-        item.prochaineOccurrence
-          ? new Date(item.prochaineOccurrence)
-          : new Date();
-
-
-      const estDue =
-        prochaineOccurrence <= new Date();
-
-
-      return {
-
-        ...item,
-
-        categorie: 'menage',
-
-        frequence:
-          item.frequence === 'quotidien' ||
-          item.frequence === 'hebdomadaire' ||
-          item.frequence === 'semestriel' ||
-          item.frequence === 'annuel'
-            ? item.frequence
-            : 'hebdomadaire',
-
-        prochaineOccurrence:
-          item.prochaineOccurrence ||
-          new Date().toISOString(),
-
-        /*
-         * Si la tâche est arrivée à échéance,
-         * elle redevient automatiquement
-         * une tâche à faire.
-         */
-
-        fait:
-          estDue
-            ? false
-            : item.fait,
-
-        dateFait:
-          estDue
-            ? undefined
-            : item.dateFait,
-
-      };
-
-    }
-  );
-} else{ 
-  /*
-   * Première utilisation :
-   * on crée automatiquement le planning
-   * de ménage de base.
-   */
+} else {
 
   listes.menage =
-    creerMenageBase();
+    creerMenageBase().map((tache) => ({
+      ...tache,
+      prochaineOccurrence: new Date().toISOString(),
+    }));
 
 }
 
@@ -498,97 +492,7 @@ if (
 // CALCULER LA PROCHAINE OCCURRENCE
 // =======================================
 
-function calculerProchaineOccurrence(
-  dateReference: Date,
-  frequence: FrequenceMenage
-): string {
 
-  const prochaine = new Date(
-    dateReference
-  );
-
-
-  switch (frequence) {
-
-    // -----------------------------------
-    // Tous les jours
-    // -----------------------------------
-
-    case 'quotidien':
-
-      prochaine.setDate(
-        prochaine.getDate() + 1
-      );
-
-      break;
-
-
-    // -----------------------------------
-    // Toutes les semaines
-    // → prochain lundi
-    // -----------------------------------
-
-    case 'hebdomadaire': {
-
-      const jour =
-        prochaine.getDay();
-
-      /*
-       * getDay():
-       * dimanche = 0
-       * lundi = 1
-       * ...
-       * samedi = 6
-       *
-       * On cherche toujours
-       * le lundi suivant.
-       */
-
-      const joursAvantLundi =
-        jour === 0
-          ? 1
-          : 8 - jour;
-
-      prochaine.setDate(
-        prochaine.getDate() +
-        joursAvantLundi
-      );
-
-      break;
-    }
-
-
-    // -----------------------------------
-    // Tous les 6 mois
-    // -----------------------------------
-
-    case 'semestriel':
-
-      prochaine.setMonth(
-        prochaine.getMonth() + 6
-      );
-
-      break;
-
-
-    // -----------------------------------
-    // Tous les ans
-    // -----------------------------------
-
-    case 'annuel':
-
-      prochaine.setFullYear(
-        prochaine.getFullYear() + 1
-      );
-
-      break;
-
-  }
-
-
-  return prochaine.toISOString();
-
-}
 
 // =======================================
 // CRÉER UNE TÂCHE DE MÉNAGE
@@ -638,6 +542,39 @@ function creerMenageBase(): TacheMenage[] {
       )
   );
 
+}
+
+// =======================================
+// AJOUTER LES TÂCHES DE BASE MANQUANTES
+// =======================================
+
+function completerMenageBase(
+  tachesExistantes: TacheMenage[]
+): TacheMenage[] {
+
+  const textesExistants = tachesExistantes.map(
+    (tache) => tache.texte.trim().toLowerCase()
+  );
+
+  const nouvellesTaches = MENAGE_BASE
+    .filter(
+      (tache) =>
+        !textesExistants.includes(
+          tache.texte.trim().toLowerCase()
+        )
+    )
+    .map((tache) => ({
+      ...creerTacheMenage(
+        tache.texte,
+        tache.frequence
+      ),
+      prochaineOccurrence: new Date().toISOString(),
+    }));
+
+  return [
+    ...tachesExistantes,
+    ...nouvellesTaches,
+  ];
 }
 
  // ===================================
@@ -855,7 +792,10 @@ if (categorie === 'menage') {
       frequence ?? 'hebdomadaire',
 
     prochaineOccurrence:
-      undefined,
+  calculerProchaineOccurrence(
+    new Date(),
+    frequence ?? 'hebdomadaire'
+  ),
 
   };
 
@@ -909,67 +849,7 @@ if (categorie === 'menage') {
 
 }
 
-function calculerProchaineOccurrence(
-  dateReference: Date,
-  frequence: FrequenceMenage
-): string {
 
-  const prochaine = new Date(
-    dateReference
-  );
-
-  switch (frequence) {
-
-    case 'quotidien':
-
-      prochaine.setDate(
-        prochaine.getDate() + 1
-      );
-
-      break;
-
-
-    case 'hebdomadaire': {
-
-      const jour =
-        prochaine.getDay();
-
-      const joursAvantLundi =
-        jour === 0
-          ? 1
-          : 8 - jour;
-
-      prochaine.setDate(
-        prochaine.getDate() +
-        joursAvantLundi
-      );
-
-      break;
-    }
-
-
-    case 'semestriel':
-
-      prochaine.setMonth(
-        prochaine.getMonth() + 6
-      );
-
-      break;
-
-
-    case 'annuel':
-
-      prochaine.setFullYear(
-        prochaine.getFullYear() + 1
-      );
-
-      break;
-
-  }
-
-  return prochaine.toISOString();
-
-}
 
 // =======================================
 // BASCULER UN ÉLÉMENT
@@ -1433,4 +1313,61 @@ export function itemsEnAttente(
 
 
   return resultat;
+}
+// =======================================
+// CALCULER LA PROCHAINE OCCURRENCE
+// =======================================
+
+function calculerProchaineOccurrence(
+  dateReference: Date,
+  frequence: FrequenceMenage
+): string {
+
+  const prochaine = new Date(dateReference);
+
+  switch (frequence) {
+
+    case 'quotidien':
+      prochaine.setDate(prochaine.getDate() + 1);
+      break;
+
+    case 'hebdomadaire':
+      prochaine.setDate(prochaine.getDate() + 7);
+      break;
+
+    case 'semestriel': {
+      const jour = prochaine.getDate();
+      prochaine.setDate(1);
+      prochaine.setMonth(prochaine.getMonth() + 6);
+
+      const dernierJour = new Date(
+        prochaine.getFullYear(),
+        prochaine.getMonth() + 1,
+        0
+      ).getDate();
+
+      prochaine.setDate(Math.min(jour, dernierJour));
+      break;
+    }
+
+    case 'annuel': {
+      const mois = prochaine.getMonth();
+      const jour = prochaine.getDate();
+
+      prochaine.setDate(1);
+      prochaine.setFullYear(prochaine.getFullYear() + 1);
+
+      const dernierJour = new Date(
+        prochaine.getFullYear(),
+        mois + 1,
+        0
+      ).getDate();
+
+      prochaine.setMonth(mois);
+      prochaine.setDate(Math.min(jour, dernierJour));
+      break;
+    }
+  }
+
+  return prochaine.toISOString();
 }
