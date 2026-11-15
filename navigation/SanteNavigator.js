@@ -1,3 +1,4 @@
+
 import React from "react";
 
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -7,8 +8,7 @@ import Traitements from "../screens/Traitements";
 import Medicaments from "../screens/Medicaments";
 import Pharmacie from "../screens/Pharmacie";
 import DetailsTraitement from "../screens/DetailsTraitement";
-import DetailsMedicament from "../screens/DetailsMedicament";
-import DetailsPharmacie from "../screens/DetailsPharmacie";
+
 const Stack = createNativeStackNavigator();
 
 export default function SanteNavigator() {
@@ -38,22 +38,10 @@ export default function SanteNavigator() {
         component={Pharmacie}
       />
 
-    <Stack.Screen
-    name="DetailsTraitement"
-    component={DetailsTraitement}
-    />
-    
-    <Stack.Screen
-    name="DetailsMedicament"
-    component={DetailsMedicament}
-    />
-
-    <Stack.Screen
-    name="DetailsPharmacie"
-    component={DetailsPharmacie}
-    />
-
-      </Stack.Navigator>
-
+      <Stack.Screen
+        name="DetailsTraitement"
+        component={DetailsTraitement}
+      />
+    </Stack.Navigator>
   );
 }

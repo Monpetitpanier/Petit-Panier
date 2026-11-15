@@ -616,9 +616,6 @@ useEffect(() => {
       categorie: MaisonCategorie,
       id: string
     ) => {
-basculerRappelMenage: (
-  id: string
-) => Promise<void>;
 
       setListes((prev) =>
         basculerItem(

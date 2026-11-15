@@ -914,18 +914,11 @@ export function basculerItem(
             // faite, on l'annule.
             // ---------------------------------
 
-            return {
-
-              ...tache,
-
-              fait: false,
-
-              dateFait: undefined,
-
-              prochaineOccurrence:
-                new Date().toISOString(),
-
-            };
+           return {
+  ...tache,
+  fait: false,
+  dateFait: undefined,
+};
 
           }
         ),

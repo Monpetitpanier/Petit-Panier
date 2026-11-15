@@ -1,3 +1,4 @@
+
 import { ActionSheetProvider } from "@expo/react-native-action-sheet";
 
 import { PanierProvider } from "./contexts/PanierContext";
@@ -18,16 +19,14 @@ export default function App() {
         <AgendaProvider>
           <MaisonProvider>
             <SanteProvider>
-            <BudgetProvider>
-            <PanierProvider>
-              <BienEtreProvider>
-
-                <AppNavigation />
-                <RecapSortieModal />
-
-              </BienEtreProvider>
-            </PanierProvider>
-            </BudgetProvider>
+              <BudgetProvider>
+                <BienEtreProvider>
+                  <PanierProvider>
+                    <AppNavigation />
+                    <RecapSortieModal />
+                  </PanierProvider>
+                </BienEtreProvider>
+              </BudgetProvider>
             </SanteProvider>
           </MaisonProvider>
         </AgendaProvider>

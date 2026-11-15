@@ -150,58 +150,83 @@ export default function ReglagesRappelsMaison() {
 </TouchableOpacity>
 
         {/* Ménage */}
-        <View style={styles.carte}>
-          <View style={styles.ligneSwitch}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.titreCarte}>🧹 Ménage</Text>
-              <Text style={styles.description}>Un rappel les jours que tu choisis</Text>
-            </View>
-            <Switch
-              value={planning.menageActif}
-              onValueChange={(val) => mettreAJourPlanning({ menageActif: val })}
-              trackColor={{ false: Colors.border, true: Colors.secondary }}
-            />
-          </View>
+<View style={styles.carte}>
+  <View style={styles.ligneSwitch}>
+    <View style={{ flex: 1 }}>
+      <Text style={styles.titreCarte}>🧹 Ménage</Text>
+      <Text style={styles.description}>
+        Un rappel les jours que tu choisis
+      </Text>
+    </View>
 
-          {planning.menageActif && (
-            <>
-              <View style={styles.ligneHeure}>
-                <Text style={styles.labelHeure}>Heure du rappel</Text>
-                <TextInput
-                  style={styles.champHeure}
-                  value={planning.menageHeure}
-                  onChangeText={(val) => mettreAJourPlanning({ menageHeure: val })}
-                  placeholder="18:30"
-                  keyboardType="numbers-and-punctuation"
-                  maxLength={5}
-                />
-              </View>
+    <Switch
+      value={planning.menageActif}
+      onValueChange={(val) =>
+        mettreAJourPlanning({ menageActif: val })
+      }
+      trackColor={{
+        false: Colors.border,
+        true: Colors.secondary,
+      }}
+    />
+  </View>
 
-              <Text style={styles.labelJours}>Jours concernés</Text>
-              <View style={styles.ligneJours}>
-                {JOURS_AFFICHAGE.map(({ label, valeur }) => {
-                  const actif = planning.menageJours.includes(valeur);
-                  return (
-                    <TouchableOpacity
-                      key={valeur}
-                      style={[styles.chipJour, actif && styles.chipJourActif]}
-                      onPress={() => basculerJourMenage(valeur)}
-                    >
-                      <Text style={[styles.texteChipJour, actif && styles.texteChipJourActif]}>
-                        {label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </>
-          )}
-        </View>
-      </ScrollView>
+  <View style={styles.ligneHeure}>
+    <Text style={styles.labelHeure}>
+      Heure des rappels
+    </Text>
+
+    <TextInput
+      style={styles.champHeure}
+      value={planning.menageHeure}
+      onChangeText={(val) =>
+        mettreAJourPlanning({ menageHeure: val })
+      }
+      placeholder="18:30"
+      keyboardType="numbers-and-punctuation"
+      maxLength={5}
+    />
+  </View>
+
+  {planning.menageActif && (
+    <>
+      <Text style={styles.labelJours}>
+        Jours concernés
+      </Text>
+
+      <View style={styles.ligneJours}>
+        {JOURS_AFFICHAGE.map(({ label, valeur }) => {
+          const actif =
+            planning.menageJours.includes(valeur);
+
+          return (
+            <TouchableOpacity
+              key={valeur}
+              style={[
+                styles.chipJour,
+                actif && styles.chipJourActif,
+              ]}
+              onPress={() => basculerJourMenage(valeur)}
+            >
+              <Text
+                style={[
+                  styles.texteChipJour,
+                  actif && styles.texteChipJourActif,
+                ]}
+              >
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </>
+  )}
+</View>     
+ </ScrollView>
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   contenu: { padding: Spacing.lg, paddingBottom: 50 },

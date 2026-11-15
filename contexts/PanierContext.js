@@ -21,7 +21,7 @@ import {
 import { useAgenda } from "./AgendaContext";
 import { useMaison } from "./MaisonContext";
 import { useSante } from "./SanteContext";
-
+import { useBienEtre } from "./BienEtreContext";
 const PanierContext = createContext(null);
 const DUREE_MIN_ANALYSE = 900;
 
@@ -67,6 +67,48 @@ function extraireCommandeLivre(contenu) {
   return { titre };
 }
 
+// Reconnaît les commandes explicites de To-do.
+function extraireCommandeTodo(contenu) {
+  const correspondance = contenu.match(
+    /^\s*ma\s+to-do\s*:\s*(.*)$/i
+  );
+
+  if (!correspondance) return null;
+
+  return {
+    texte: correspondance[1].trim(),
+  };
+}
+
+// Reconnaît les commandes explicites de liste de courses.
+function extraireCommandeCourses(contenu) {
+  const correspondance = contenu.match(
+    /^\s*ma\s+liste\s+de\s+courses\s*:\s*(.*)$/i
+  );
+
+  if (!correspondance) return null;
+
+  return {
+    produits: correspondance[1]
+      .split(",")
+      .map((produit) => produit.trim())
+      .filter(Boolean),
+  };
+}
+
+// Reconnaît les commandes explicites de gratitude.
+function extraireCommandeGratitude(contenu) {
+  const correspondance = contenu.match(
+    /^\s*ma\s+gratitude\s*:\s*(.*)$/i
+  );
+
+  if (!correspondance) return null;
+
+  return {
+    texte: correspondance[1].trim(),
+  };
+}
+
 export function PanierProvider({ children }) {
   const [notes, setNotes] = useState([]);
   const [chargementTermine, setChargementTermine] = useState(false);
@@ -74,10 +116,12 @@ export function PanierProvider({ children }) {
 
   const { ajouterRendezVous } = useAgenda();
 
-  const {
-    ajouter: ajouterDansMaison,
-    ouvrirRecap,
-  } = useMaison();
+ const {
+  listes,
+  ajouter: ajouterDansMaison,
+  basculerSelectionCourse,
+  ouvrirRecap,
+} = useMaison();
 
   const {
     traitements,
@@ -87,6 +131,7 @@ export function PanierProvider({ children }) {
     ajouterMedicament,
     ajouterProduitPharmacie,
   } = useSante();
+const { ajouterGratitude } = useBienEtre();
 
   useEffect(() => {
     let actif = true;
@@ -168,6 +213,126 @@ export function PanierProvider({ children }) {
           `Fifi n’a pas trouvé l’objectif « ${commandeObjectif.titre} ». La pensée restera dans ton panier.`
         );
       }
+
+      // 2. Commande To-do : ajout direct dans la liste.
+const commandeTodo =
+  typeof contenu === "string"
+    ? extraireCommandeTodo(contenu)
+    : null;
+
+if (commandeTodo) {
+  if (!commandeTodo.texte) {
+    Alert.alert(
+      "Que faut-il faire ?",
+      "Écris ta tâche après « Ma to-do : »."
+    );
+
+    return null;
+  }
+
+  ajouterDansMaison(
+    "todo",
+    commandeTodo.texte,
+    "fifi"
+  );
+
+  Alert.alert(
+    "C'est ajouté ! 📌",
+    `Fifi a ajouté « ${commandeTodo.texte} » dans ta To-do.`
+  );
+
+  return {
+    destination: "todo",
+    texte: commandeTodo.texte,
+  };
+}
+
+// Ajout direct des produits dans la liste de courses.
+const commandeCourses =
+  typeof contenu === "string"
+    ? extraireCommandeCourses(contenu)
+    : null;
+
+if (commandeCourses) {
+  if (commandeCourses.produits.length === 0) {
+    Alert.alert(
+      "Quels produits ajouter ?",
+      "Indique les produits après « Ma liste de courses : »."
+    );
+
+    return null;
+  }
+
+  const produitsAjoutes = [];
+  const produitsDejaPresents = [];
+
+  for (const produit of commandeCourses.produits) {
+    const produitExistant = listes.courses.find(
+      (item) =>
+        normaliserTexte(item.texte) ===
+        normaliserTexte(produit)
+    );
+
+    if (produitExistant) {
+      if (!produitExistant.selectionne) {
+        basculerSelectionCourse(produitExistant.id);
+      }
+
+      produitsDejaPresents.push(produit);
+    } else {
+      ajouterDansMaison("courses", produit, "fifi");
+      produitsAjoutes.push(produit);
+    }
+  }
+
+  Alert.alert(
+    "Liste de courses mise à jour ! 🛒",
+    [
+      produitsAjoutes.length > 0
+        ? `Nouveaux produits : ${produitsAjoutes.join(", ")}`
+        : "",
+      produitsDejaPresents.length > 0
+        ? `Produits sélectionnés : ${produitsDejaPresents.join(", ")}`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n")
+  );
+
+  return {
+    destination: "courses",
+    produits: commandeCourses.produits,
+  };
+}
+
+// Ajout direct d'une gratitude.
+const commandeGratitude =
+  typeof contenu === "string"
+    ? extraireCommandeGratitude(contenu)
+    : null;
+
+if (commandeGratitude) {
+  if (!commandeGratitude.texte) {
+    Alert.alert(
+      "Quelle gratitude noter ?",
+      "Écris ta pensée après « Ma gratitude : »."
+    );
+
+    return null;
+  }
+
+  ajouterGratitude(commandeGratitude.texte);
+
+  Alert.alert(
+    "Gratitude enregistrée ! 💗",
+    "Fifi a ajouté ta pensée dans ton espace Gratitude."
+  );
+
+  return {
+    destination: "gratitude",
+    texte: commandeGratitude.texte,
+  };
+}
 
       // 2. Achat d'un livre : ajout direct dans « À lire ».
       const commandeLivre =
