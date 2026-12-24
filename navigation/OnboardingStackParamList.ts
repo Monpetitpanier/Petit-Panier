@@ -7,6 +7,7 @@ export type OnboardingStackParamList = {
   ChoixUnivers: undefined;
   ChoixBienEtre: undefined;
   CommercesFavoris: undefined;
+  Geolocalisation: undefined;
   Privacy: undefined;
   PinSetup: undefined;
   Backup: undefined;
