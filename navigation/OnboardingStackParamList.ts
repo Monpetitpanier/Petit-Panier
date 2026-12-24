@@ -6,7 +6,7 @@ export type OnboardingStackParamList = {
   Interests: undefined;
   ChoixUnivers: undefined;
   ChoixBienEtre: undefined;
-  Privacy: undefined;
+  CommercesFavoris: undefined;\n  Privacy: undefined;
   PinSetup: undefined;
   Backup: undefined;
 };
