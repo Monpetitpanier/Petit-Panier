@@ -39,7 +39,7 @@ export default function CommercesFavorisScreen() {
       titre="Tes commerces préférés"
       sousTitre="Ajoute jusqu’à 3 magasins et 3 boulangeries. Tu pourras les modifier plus tard, ou passer cette étape."
       texteBouton="Suivant"
-      onSuivant={() => navigation.navigate("Privacy" as never)}
+      onSuivant={() => navigation.navigate("Geolocalisation" as never)}
     >
       <View style={styles.section}>
         <Text style={styles.titre}>🛒 Mes magasins</Text>
