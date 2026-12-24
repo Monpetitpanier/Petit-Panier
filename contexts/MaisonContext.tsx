@@ -43,7 +43,6 @@ import {
   demanderPermissionNotifications,
   programmerRappelMenage,
   programmerRappelMenageDu,
-  programmerRappelsIndividuelsMenage,
   programmerRappelTodo,
   programmerRappelPain,
   annulerRappelMenage,
@@ -475,32 +474,7 @@ useEffect(() => {
 ]);
 
 // =======================================
-// RAPPELS INDIVIDUELS DES TÂCHES MÉNAGE
 // =======================================
-
-useEffect(() => {
-
-  if (chargement) {
-    return;
-  }
-
-  programmerRappelsIndividuelsMenage(
-    listes.menage,
-    planning.menageHeure
-  ).catch((erreur) => {
-    console.warn(
-      'Erreur rappels individuels ménage :',
-      erreur
-    );
-  });
-
-}, [
-  chargement,
-  listes.menage,
-  planning.menageHeure,
-]);
-
-  // =======================================
   // RAPPEL TO-DO
   // =======================================
 
