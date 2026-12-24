@@ -10,7 +10,7 @@ import BirthdayScreen from "../screens/onboarding/BirthdayScreen";
 import InterestsScreen from "../screens/onboarding/InterestsScreen";
 import ChoixUnivers from "../screens/onboarding/ChoixUnivers";
 import ChoixBienEtre from "../screens/onboarding/ChoixBienEtre";
-import PrivacyScreen from "../screens/onboarding/PrivacyScreen";
+import PrivacyScreen from "../screens/onboarding/PrivacyScreen";\nimport CommercesFavorisScreen from "../screens/onboarding/CommercesFavorisScreen";
 import BackupScreen from "../screens/onboarding/BackupScreen";
 import PinSetupScreen from "../screens/onboarding/PinSetupScreen";
 
