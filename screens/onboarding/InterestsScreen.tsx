@@ -84,7 +84,7 @@ export default function InterestsScreen() {
       return;
     }
 
-    navigation.navigate("Privacy" as never);
+    navigation.navigate("CommercesFavoris" as never);
   };
 
   return (
