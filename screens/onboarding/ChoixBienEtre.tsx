@@ -23,7 +23,7 @@ export default function ChoixBienEtre() {
   const continuer = () => {
     if (!contenuBienEtre) return;
 
-    navigation.navigate("Privacy" as never);
+    navigation.navigate("CommercesFavoris" as never);
   };
 
   return (
