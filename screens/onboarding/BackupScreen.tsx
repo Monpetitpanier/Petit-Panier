@@ -25,6 +25,8 @@ export default function BackupScreen({
 
   const {
     prenom,
+    magasins,
+    boulangeries,
     espaces,
     contenuUnivers,
     contenuBienEtre,
@@ -63,6 +65,14 @@ export default function BackupScreen({
         [
           "prenom_utilisateur",
           prenom.trim(),
+        ],
+        [
+          "magasins_favoris",
+          JSON.stringify(magasins.map((nom) => nom.trim()).filter(Boolean)),
+        ],
+        [
+          "boulangeries_favorites",
+          JSON.stringify(boulangeries.map((nom) => nom.trim()).filter(Boolean)),
         ],
         [
           "contenu_univers",
