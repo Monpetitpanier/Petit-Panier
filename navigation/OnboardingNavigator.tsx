@@ -12,6 +12,7 @@ import ChoixUnivers from "../screens/onboarding/ChoixUnivers";
 import ChoixBienEtre from "../screens/onboarding/ChoixBienEtre";
 import PrivacyScreen from "../screens/onboarding/PrivacyScreen";
 import CommercesFavorisScreen from "../screens/onboarding/CommercesFavorisScreen";
+import GeolocalisationScreen from "../screens/onboarding/GeolocalisationScreen";
 import BackupScreen from "../screens/onboarding/BackupScreen";
 import PinSetupScreen from "../screens/onboarding/PinSetupScreen";
 
@@ -72,6 +73,8 @@ export default function OnboardingNavigator({
           name="ChoixBienEtre"
           component={ChoixBienEtre}
         />
+
+        <Stack.Screen name="Geolocalisation" component={GeolocalisationScreen} />
 
         <Stack.Screen
           name="Privacy"
