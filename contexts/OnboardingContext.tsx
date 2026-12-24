@@ -33,6 +33,11 @@ type OnboardingContextType = {
   prenom: string;
   setPrenom: (nom: string) => void;
 
+  magasins: string[];
+  setMagasins: (liste: string[]) => void;
+  boulangeries: string[];
+  setBoulangeries: (liste: string[]) => void;
+
   espaces: Espace[];
   setEspaces: (
     espaces: Espace[]
@@ -70,6 +75,9 @@ export function OnboardingProvider({
   const [prenom, setPrenom] =
     useState("");
 
+  const [magasins, setMagasins] = useState<string[]>(["", "", ""]);
+  const [boulangeries, setBoulangeries] = useState<string[]>(["", "", ""]);
+
   const [espaces, setEspaces] =
     useState<Espace[]>([]);
 
@@ -104,6 +112,11 @@ export function OnboardingProvider({
       value={{
         prenom,
         setPrenom,
+
+        magasins,
+        setMagasins,
+        boulangeries,
+        setBoulangeries,
 
         espaces,
         setEspaces,
