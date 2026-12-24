@@ -534,114 +534,30 @@ export async function programmerRappelPain(
   });
 }
   // =======================================
-// RAPPELS INDIVIDUELS DES TÂCHES MÉNAGE
+// =======================================
+// NETTOYER LES ANCIENS RAPPELS INDIVIDUELS
 // =======================================
 
+/**
+ * Les tâches de ménage sont désormais regroupées :
+ * un seul rappel général est programmé via
+ * programmerRappelMenage, aux jours et à l'heure choisis.
+ *
+ * Cette fonction annule les notifications individuelles
+ * déjà planifiées dans les anciennes versions.
+ */
 export async function programmerRappelsIndividuelsMenage(
-  taches: TacheMenage[],
-  heure: string
+  _taches: TacheMenage[],
+  _heure: string
 ) {
-
-  // Annuler les anciens rappels individuels
   const notifications =
     await Notifications.getAllScheduledNotificationsAsync();
 
   for (const notification of notifications) {
-
-    if (
-      notification.content.data?.type ===
-      'menage-individuel'
-    ) {
-
+    if (notification.content.data?.type === 'menage-individuel') {
       await Notifications.cancelScheduledNotificationAsync(
         notification.identifier
-      );
-
+      ).catch(() => {});
     }
-
   }
-
-  const {
-    heure: h,
-    minute,
-  } = heureVersParties(heure);
-
-  const maintenant = new Date();
-
-  for (const tache of taches) {
-
-    // Ne pas rappeler une tâche terminée
-    if (tache.fait) continue;
-
-    // Les tâches quotidiennes sont désactivées par défaut
-    const rappelActif =
-      tache.rappelActif ??
-      tache.frequence !== 'quotidien';
-
-    if (!rappelActif) continue;
-
-    const dateEcheance = tache.prochaineOccurrence
-      ? new Date(tache.prochaineOccurrence)
-      : maintenant;
-
-    if (Number.isNaN(dateEcheance.getTime())) {
-      continue;
-    }
-
-    let declenchement: Notifications.NotificationTriggerInput;
-
-    if (dateEcheance > maintenant) {
-
-      // Rappel à la date prévue
-      dateEcheance.setHours(h, minute, 0, 0);
-
-      // Si l'heure est déjà passée aujourd'hui,
-      // reporter au lendemain
-      if (dateEcheance <= maintenant) {
-        dateEcheance.setDate(
-          dateEcheance.getDate() + 1
-        );
-      }
-
-      declenchement = {
-        type:
-          Notifications.SchedulableTriggerInputTypes.DATE as const,
-        date: dateEcheance,
-      };
-
-    } else {
-
-      // Tâche en retard : rappel quotidien
-      declenchement = {
-        type:
-          Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour: h,
-        minute,
-      };
-
-    }
-
-    await Notifications.scheduleNotificationAsync({
-
-      content: {
-
-        title: 'Petit rappel ménage 🧹',
-
-        body: `N'oublie pas : ${tache.texte} 🌿`,
-
-        data: {
-          type: 'menage-individuel',
-          taskId: tache.id,
-          destination: 'menage',
-        },
-
-      },
-
-      trigger: declenchement,
-
-    });
-
-  }
-
 }
-
